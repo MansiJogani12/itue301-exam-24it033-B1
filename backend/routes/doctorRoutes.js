@@ -65,8 +65,14 @@ router.patch(
         }
       }
 
-      const doctor = await Doctor.findByIdAndUpdate(
-        req.params.id,
+      const filter = { _id: req.params.id };
+
+      if (req.user.role === "doctor") {
+        filter.userId = req.user.id;
+      }
+
+      const doctor = await Doctor.findOneAndUpdate(
+        filter,
         update,
         { new: true, runValidators: true }
       );

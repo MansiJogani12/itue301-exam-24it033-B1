@@ -98,6 +98,35 @@ router.get(
   }
 );
 
+// Doctor's appointments
+router.get(
+  "/doctor",
+  authGuard,
+  authorize("doctor"),
+  async (req, res, next) => {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user.id });
+
+      if (!doctor) {
+        return res.status(404).json({
+          message: "Doctor profile not found"
+        });
+      }
+
+      const appointments = await Appointment.find({
+        doctorId: doctor._id
+      })
+        .populate("patientId", "name")
+        .populate("doctorId", "name specialization")
+        .sort({ date: 1, timeSlot: 1 });
+
+      res.json(appointments);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
 // Cancel appointment
 router.patch(
   "/:id/cancel",
@@ -167,13 +196,17 @@ router.patch(
         });
       }
 
-      if (
-        req.user.role === "doctor" &&
-        String(appointment.doctorId) !== req.user.id
-      ) {
-        return res.status(403).json({
-          message: "You cannot update another doctor's appointment"
-        });
+      if (req.user.role === "doctor") {
+        const doctor = await Doctor.findOne({ userId: req.user.id });
+
+        if (
+          !doctor ||
+          String(appointment.doctorId) !== String(doctor._id)
+        ) {
+          return res.status(403).json({
+            message: "You cannot update another doctor's appointment"
+          });
+        }
       }
 
       appointment.status = status;
