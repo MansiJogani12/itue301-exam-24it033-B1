@@ -11,20 +11,21 @@ import BookAppointmentPage from "./pages/BookAppointmentPage";
 import MyAppointmentsPage from "./pages/MyAppointmentsPage";
 
 const DoctorPanel = lazy(() => import("./pages/DoctorPanel"));
+const AdminPanel = lazy(() => import("./pages/AdminPanel"));
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <NavBar />
-        <Suspense fallback={<p>Loading Doctor Panel...</p>}>
+        <Suspense fallback={<p>Loading dashboard...</p>}>
           <Routes>
             <Route path="/" element={<LoginPage />} />
 
             <Route
               path="/book"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute role="patient">
                   <BookAppointmentPage />
                 </ProtectedRoute>
               }
@@ -33,7 +34,7 @@ export default function App() {
             <Route
               path="/my-appointments"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute role="patient">
                   <MyAppointmentsPage />
                 </ProtectedRoute>
               }
@@ -44,6 +45,15 @@ export default function App() {
               element={
                 <ProtectedRoute role="doctor">
                   <DoctorPanel />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute role="admin">
+                  <AdminPanel />
                 </ProtectedRoute>
               }
             />

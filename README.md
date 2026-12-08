@@ -20,6 +20,7 @@ MediSlot is a web-based clinic appointment booking system. Patients can register
 - Video consultation fee discount.
 - Patient appointment history and cancellation.
 - Doctor appointment panel.
+- Admin dashboard with clinic-wide appointment analytics and patient directory.
 - Doctor appointment status management.
 - Doctor API caching for 60 seconds.
 - Asynchronous appointment reminder event.
@@ -60,6 +61,8 @@ Node.js EventEmitter triggers appointment reminder processing without delaying t
 | GET | `/api/v1/appointments/doctor` | Get doctor's appointments |
 | PATCH | `/api/v1/appointments/:id/cancel` | Cancel appointment |
 | PATCH | `/api/v1/appointments/:id/status` | Update appointment status |
+| GET | `/api/v1/admin/appointments` | Admin-only clinic appointment list |
+| GET | `/api/v1/admin/patients` | Admin-only patient directory |
 
 ## Installation and Setup
 
@@ -109,7 +112,7 @@ The project uses a local MongoDB database named `medislot` with User, Doctor and
 │   ├── listeners/
 │   ├── server.js
 │   ├── seed.js
-│   └── .env
+│   └── .env.example
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
@@ -117,6 +120,7 @@ The project uses a local MongoDB database named `medislot` with User, Doctor and
 │   │   ├── pages/
 │   │   ├── App.jsx
 │   │   └── main.jsx
+│   ├── .env.example
 │   └── package.json
 └── README.md
 ```
@@ -126,6 +130,59 @@ The project uses a local MongoDB database named `medislot` with User, Doctor and
 - JWT protects authenticated routes.
 - Role-based middleware restricts patient and doctor operations.
 - Environment variables store database credentials and JWT secrets.
+
+### Local Environment and Doctor Login
+Copy `backend/.env.example` to `backend/.env` and set a private `JWT_SECRET`. Copy `frontend/.env.example` to `frontend/.env`. Start local MongoDB, then create/link the doctor login from `backend`:
+
+```powershell
+$env:DOCTOR_EMAIL = 'aisha.patel@medislot.local'
+$env:DOCTOR_PASSWORD = 'choose-a-local-password'
+node .\seed.js
+```
+
+The seed operation is additive: it preserves doctors and appointments, updates the seeded doctors' supported time slots, and hashes the password when creating the doctor account.
+
+To create an administrator without hardcoding credentials, set the values in PowerShell and run the admin seed from `backend`:
+
+```powershell
+$env:ADMIN_EMAIL = 'admin@example.local'
+$env:ADMIN_PASSWORD = 'choose-a-local-password'
+npm run seed:admin
+```
+
+The admin seed is idempotent and preserves an existing admin password. The administrator signs in through the same `/` login form and is routed to `/admin`.
+
+## Richardson Maturity Model
+MediSlot reaches **Level 2 (Resources)**: clients interact with named resources through HTTP methods and status codes. It does not expose hypermedia controls or HATEOAS links, so it does not reach Level 3.
+
+## Performance and Scaling Evidence
+
+### Lazy-load bundle comparison
+Both builds use Vite 6.4.1 and the same finished UI. The baseline statically imports both dashboards; the lazy version restores `React.lazy()` and creates separate dashboard chunks.
+
+| Build | Main JS (kB) | Main JS gzip (kB) | DoctorPanel chunk (kB) | AdminPanel chunk (kB) |
+|---|---:|---:|---:|---:|
+| Static-import baseline | 283.43 | 88.26 | Included in main | Included in main |
+| Lazy-loaded dashboards | 274.69 | 87.03 | 4.97 | 5.16 |
+
+### Doctor-list cache timings
+Measured locally with PowerShell `Invoke-WebRequest` against local MongoDB. Before each MISS, the doctor update endpoint set Aisha's available slots to their existing values, invalidating the cache; the HIT requests followed immediately.
+
+| Request | `X-Cache` | Round-trip (ms) |
+|---|---|---:|
+| MISS 1 | MISS | 79.04 |
+| MISS 2 | MISS | 23.13 |
+| MISS 3 | MISS | 18.02 |
+| Average MISS | - | 40.06 |
+| HIT 1 | HIT | 13.87 |
+| HIT 2 | HIT | 13.36 |
+| HIT 3 | HIT | 13.07 |
+| Average HIT | - | 13.43 |
+
+The measured cache hits were faster on this localhost run; timings vary by machine and load.
+
+### Three-instance scaling analysis
+Each instance has its own `node-cache`, so updates can leave stale data on other instances; use shared Redis caching and invalidation. An in-process `EventEmitter` only reaches one instance and loses work on restart; use a durable message broker and separate workers. The check-then-insert slot clash can race across instances; enforce booking atomically with a database transaction/locking strategy and a suitable uniqueness design. Keep API instances stateless and put shared state and coordination outside their process memory.
 
 ## Author
 **Mansi Jogani**  

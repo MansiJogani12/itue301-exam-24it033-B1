@@ -1,6 +1,6 @@
 
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 export default function ProtectedRoute({ children, role }) {
   const { token, user } = useAuth();
@@ -10,7 +10,15 @@ export default function ProtectedRoute({ children, role }) {
   }
 
   if (role && user.role !== role) {
-    return <Navigate to="/my-appointments" replace />;
+    const homePath =
+      user.role === "doctor"
+        ? "/doctor"
+        : user.role === "admin"
+          ? "/admin"
+          : user.role === "patient"
+            ? "/my-appointments"
+            : "/";
+    return <Navigate to={homePath} replace />;
   }
 
   return children;

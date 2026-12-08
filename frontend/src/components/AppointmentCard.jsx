@@ -1,7 +1,15 @@
 
 export default function AppointmentCard({
-  appointment,
-  onCancel
+  appointmentNo,
+  doctorName,
+  specialization,
+  date,
+  timeSlot,
+  visitType,
+  status,
+  fee,
+  onCancel,
+  isCancelling = false
 }) {
   const colors = {
     booked: "blue",
@@ -13,24 +21,30 @@ export default function AppointmentCard({
 
   return (
     <div className="appointment-card">
-      <h3>{appointment.doctorId?.name}</h3>
-      <p>{appointment.doctorId?.specialization}</p>
-      <p>Appointment: {appointment.appointmentNo}</p>
-      <p>
-        Date: {new Date(appointment.date).toLocaleDateString("en-GB")}
-      </p>
-      <p>Time: {appointment.timeSlot}</p>
-      <p>Visit: {appointment.visitType}</p>
-      {appointment.visitType === "video" && (
+      <div className="appointment-card-heading">
+        <div>
+          <p className="eyebrow">APPOINTMENT</p>
+          <h3>{doctorName}</h3>
+          <p className="muted">{specialization}</p>
+        </div>
+        <span className={`status ${colors[status] || ""}`}>{status}</span>
+      </div>
+      <p>Appointment: {appointmentNo}</p>
+      <p>Date: {new Date(date).toLocaleDateString("en-GB")}</p>
+      <p>Time: {timeSlot}</p>
+      <p>Visit type: {visitType === "video" ? "Video" : "In-person"}</p>
+      {visitType === "video" && (
         <span className="video-tag">VIDEO</span>
       )}
-      <p>Fee: ₹{appointment.fee}</p>
-      <span className={`status ${colors[appointment.status]}`}>
-        {appointment.status}
-      </span>
-      {appointment.status === "booked" && (
-        <button onClick={() => onCancel(appointment.appointmentNo)}>
-          Cancel
+      <p>Fee: ₹{fee}</p>
+      {status === "booked" && (
+        <button
+          className="button-danger button-small"
+          onClick={() => onCancel(appointmentNo)}
+          disabled={isCancelling}
+          aria-label={`Cancel appointment ${appointmentNo}`}
+        >
+          {isCancelling ? "Cancelling…" : "Cancel appointment"}
         </button>
       )}
     </div>

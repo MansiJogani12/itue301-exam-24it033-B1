@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -29,7 +29,13 @@ export default function LoginPage() {
       if (!response.ok) throw new Error(data.message);
 
       login(data);
-      navigate(data.user.role === "doctor" ? "/doctor" : "/book");
+      const homePath =
+        data.user.role === "admin"
+          ? "/admin"
+          : data.user.role === "doctor"
+            ? "/doctor"
+            : "/book";
+      navigate(homePath);
     } catch (err) {
       setError(err.message);
     }

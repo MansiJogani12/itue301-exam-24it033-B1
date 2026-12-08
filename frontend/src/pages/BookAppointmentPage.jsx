@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -14,6 +14,9 @@ export default function BookAppointmentPage() {
   const [visitType, setVisitType] = useState("in-person");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [minimumDate] = useState(
+    () => new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+  );
 
   useEffect(() => {
     fetch(`${API}/doctors`)
@@ -76,7 +79,7 @@ export default function BookAppointmentPage() {
         <label>Date</label>
         <input
           type="date"
-          min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)}
+          min={minimumDate}
           value={date}
           onChange={(e) => setDate(e.target.value)}
           required
@@ -103,7 +106,7 @@ export default function BookAppointmentPage() {
           <option value="video">Video Consultation</option>
         </select>
 
-        <p>Consultation Fee: ₹{fee}</p>
+        <p>Payable fee: ₹{fee}</p>
         <button type="submit">Book Appointment</button>
       </form>
 
