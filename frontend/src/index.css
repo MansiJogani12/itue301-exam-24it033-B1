@@ -1,0 +1,93 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f6fb;
+  color: #1e293b;
+}
+
+.navbar {
+  background: #123b68;
+  color: white;
+  padding: 18px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navbar a {
+  color: white;
+  text-decoration: none;
+  margin-right: 14px;
+}
+
+button {
+  background: #1769aa;
+  color: white;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.container, .auth-container {
+  max-width: 800px;
+  margin: 35px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+}
+
+.auth-container {
+  max-width: 420px;
+}
+
+.appointments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.appointment-card {
+  padding: 18px;
+  border: 1px solid #dbe3ed;
+  border-radius: 10px;
+  background: white;
+}
+
+.status, .video-tag {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 15px;
+  margin: 8px 5px 8px 0;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.blue { background: #dbeafe; color: #1d4ed8; }
+.orange { background: #ffedd5; color: #c2410c; }
+.purple { background: #ede9fe; color: #6d28d9; }
+.green { background: #dcfce7; color: #15803d; }
+.red { background: #fee2e2; color: #b91c1c; }
+
+.video-tag {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.success { color: green; }
+.error { color: red; }
