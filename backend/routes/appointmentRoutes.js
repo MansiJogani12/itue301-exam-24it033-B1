@@ -19,7 +19,12 @@ router.post(
   validateAppointment,
   async (req, res, next) => {
     try {
-      const { doctorId, date, timeSlot, visitType } = req.body;
+      const {
+        doctorId,
+        date,
+        timeSlot,
+        visitType = "in-person"
+      } = req.body;
 
       const doctor = await Doctor.findById(doctorId);
 
@@ -66,7 +71,12 @@ router.post(
       });
 
       // Fire event without delaying API response.
-      appointmentEvents.emit("appointmentBooked", appointment);
+      appointmentEvents.emit("appointment-booked", {
+        appointmentNo: appointment.appointmentNo,
+        doctorName: doctor.name,
+        date: appointment.date,
+        timeSlot: appointment.timeSlot
+      });
 
       res.status(201).json({
         message: "Appointment booked successfully",
@@ -89,7 +99,7 @@ router.get(
         patientId: req.user.id
       })
         .populate("doctorId", "name specialization")
-        .sort({ createdAt: -1 });
+        .sort({ date: -1 });
 
       res.json(appointments);
     } catch (error) {
@@ -131,16 +141,20 @@ router.get(
 router.patch(
   "/:id/cancel",
   authGuard,
+  authorize("patient"),
   async (req, res, next) => {
     try {
-      const appointment = await Appointment.findOne({
-        _id: req.params.id,
-        patientId: req.user.id
-      });
+      const appointment = await Appointment.findById(req.params.id);
 
       if (!appointment) {
         return res.status(404).json({
           message: "Appointment not found"
+        });
+      }
+
+      if (String(appointment.patientId) !== req.user.id) {
+        return res.status(403).json({
+          message: "You cannot cancel another patient's appointment"
         });
       }
 
@@ -150,12 +164,15 @@ router.patch(
         });
       }
 
-      appointment.status = "cancelled";
-      await appointment.save();
+      const updatedAppointment = await Appointment.findByIdAndUpdate(
+        appointment._id,
+        { status: "cancelled" },
+        { returnDocument: "after", runValidators: true }
+      ).populate("doctorId", "name specialization");
 
       res.json({
         message: "Appointment cancelled",
-        appointment
+        appointment: updatedAppointment
       });
     } catch (error) {
       next(error);
@@ -209,12 +226,17 @@ router.patch(
         }
       }
 
-      appointment.status = status;
-      await appointment.save();
+      const updatedAppointment = await Appointment.findByIdAndUpdate(
+        appointment._id,
+        { status },
+        { returnDocument: "after", runValidators: true }
+      )
+        .populate("patientId", "name")
+        .populate("doctorId", "name specialization");
 
       res.json({
         message: "Appointment status updated",
-        appointment
+        appointment: updatedAppointment
       });
     } catch (error) {
       next(error);

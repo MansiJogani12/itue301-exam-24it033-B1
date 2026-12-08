@@ -4,7 +4,7 @@ module.exports = (req, res, next) => {
 
   res.on("finish", () => {
     console.log(
-      `[${new Date().toISOString()}] ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`
+      `[${req.method}] [${req.originalUrl}] [${res.statusCode}] [${Date.now() - start}ms]`
     );
   });
 

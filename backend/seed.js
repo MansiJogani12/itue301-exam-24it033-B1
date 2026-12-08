@@ -27,7 +27,16 @@ const seedDoctors = async () => {
         qualification: "MBBS, MD",
         experience: 10,
         consultationFee: 1000,
-        availableSlots: ["09:00", "10:00", "11:00", "14:00"],
+        availableSlots: [
+          "09:00",
+          "09:30",
+          "10:00",
+          "10:30",
+          "11:00",
+          "11:30",
+          "12:00",
+          "12:30"
+        ],
         isAvailable: true
       },
       {
@@ -36,7 +45,16 @@ const seedDoctors = async () => {
         qualification: "MBBS, MD",
         experience: 7,
         consultationFee: 800,
-        availableSlots: ["09:00", "10:00", "12:00", "15:00"],
+        availableSlots: [
+          "09:00",
+          "09:30",
+          "10:00",
+          "10:30",
+          "11:00",
+          "11:30",
+          "12:00",
+          "12:30"
+        ],
         isAvailable: true
       },
       {
@@ -45,16 +63,33 @@ const seedDoctors = async () => {
         qualification: "MBBS, DM",
         experience: 12,
         consultationFee: 1200,
-        availableSlots: ["10:00", "11:00", "14:00"],
+        availableSlots: [
+          "09:00",
+          "09:30",
+          "10:00",
+          "10:30",
+          "11:00",
+          "11:30",
+          "12:00",
+          "12:30"
+        ],
         isAvailable: false
       }
     ];
 
     for (const doctorData of doctorRecords) {
+      const { availableSlots, isAvailable, ...insertFields } = doctorData;
+
       await Doctor.findOneAndUpdate(
         { name: doctorData.name },
-        { $setOnInsert: doctorData },
-        { upsert: true, new: true, runValidators: true }
+        {
+          $setOnInsert: insertFields,
+          $set: {
+            availableSlots,
+            isAvailable
+          }
+        },
+        { upsert: true, returnDocument: "after", runValidators: true }
       );
     }
 

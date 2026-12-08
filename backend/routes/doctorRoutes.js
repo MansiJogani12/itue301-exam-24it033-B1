@@ -74,7 +74,7 @@ router.patch(
       const doctor = await Doctor.findOneAndUpdate(
         filter,
         update,
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       );
 
       if (!doctor) {

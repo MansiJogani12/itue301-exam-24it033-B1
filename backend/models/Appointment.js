@@ -26,16 +26,27 @@ const appointmentSchema = new mongoose.Schema(
     },
     timeSlot: {
       type: String,
+      enum: [
+        "09:00",
+        "09:30",
+        "10:00",
+        "10:30",
+        "11:00",
+        "11:30",
+        "12:00",
+        "12:30"
+      ],
       required: true
     },
     visitType: {
       type: String,
       enum: ["in-person", "video"],
-      required: true
+      default: "in-person"
     },
     fee: {
       type: Number,
-      required: true
+      required: true,
+      min: 0
     },
     status: {
       type: String,
@@ -56,8 +67,12 @@ const appointmentSchema = new mongoose.Schema(
 appointmentSchema.index({
   doctorId: 1,
   date: 1,
-  timeSlot: 1,
-  status: 1
+  timeSlot: 1
+});
+
+appointmentSchema.index({
+  patientId: 1,
+  date: -1
 });
 
 module.exports = mongoose.model("Appointment", appointmentSchema);

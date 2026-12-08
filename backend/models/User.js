@@ -15,6 +15,10 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true
     },
+    phone: {
+      type: String,
+      match: /^\d{10}$/
+    },
     password: {
       type: String,
       required: true,

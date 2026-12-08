@@ -29,11 +29,21 @@ const doctorSchema = new mongoose.Schema(
     consultationFee: {
       type: Number,
       required: true,
-      min: 0
+      min: 100,
+      max: 5000
     },
     availableSlots: {
       type: [String],
-      default: ["09:00", "10:00", "11:00", "14:00", "15:00"]
+      default: [
+        "09:00",
+        "09:30",
+        "10:00",
+        "10:30",
+        "11:00",
+        "11:30",
+        "12:00",
+        "12:30"
+      ]
     },
     isAvailable: {
       type: Boolean,
